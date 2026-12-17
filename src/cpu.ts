@@ -152,4 +152,10 @@ export class CPU {
 
 		throw new Error("Invalid block 0 instruction");
 	}
+
+	private decodeInstructionBlock1(y: number, z: number): Instruction {
+		if (y === 0b110 && z === 0b110) return this.halt();
+
+		return this.ldR8R8(y, z);
+	}
 }
