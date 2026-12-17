@@ -158,4 +158,27 @@ export class CPU {
 
 		return this.ldR8R8(y, z);
 	}
+
+	private decodeInstructionBlock2(y: number, z: number): Instruction {
+		switch (y) {
+			case 0b000:
+				return this.addAR8(z);
+			case 0b001:
+				return this.adcAR8(z);
+			case 0b010:
+				return this.subAR8(z);
+			case 0b011:
+				return this.sbcAR8(z);
+			case 0b100:
+				return this.andAR8(z);
+			case 0b101:
+				return this.xorAR8(z);
+			case 0b110:
+				return this.orAR8(z);
+			case 0b111:
+				return this.cpAR8(z);
+		}
+
+		throw new Error("Invalid block 2 instruction");
+	}
 }
