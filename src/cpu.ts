@@ -117,6 +117,7 @@ export class CPU {
 					default:
 						return this.jrCondImm8(cc);
 				}
+				break;
 			case 0b001:
 				return q === 1 ? this.addHlR16(p) : this.ldR16Imm16(p);
 			case 0b010:
@@ -148,6 +149,7 @@ export class CPU {
 					case 0b111:
 						return this.ccf();
 				}
+				break;
 		}
 
 		throw new Error("Invalid block 0 instruction");
@@ -180,5 +182,99 @@ export class CPU {
 		}
 
 		throw new Error("Invalid block 2 instruction");
+	}
+
+	private decodeInstructionBlock3(y: number, z: number): Instruction {
+		const p = y >> 1; // opcode bits 5-4
+		const q = y & 0b1; // opcode bit 3
+		const cc = y & 0b11; // opcode bits 4-3
+
+		switch (z) {
+			case 0b000:
+				switch (y) {
+					case 0b100:
+						return this.ldhImm8A();
+					case 0b101:
+						return this.addSpImm8();
+					case 0b110:
+						return this.ldhAImm8();
+					case 0b111:
+						return this.ldHlSp_Imm8();
+					default:
+						return this.retCond(cc);
+				}
+				break;
+			case 0b001:
+				switch (y) {
+					case 0b001:
+						return this.ret();
+					case 0b011:
+						return this.reti();
+					case 0b101:
+						return this.jpHl();
+					case 0b111:
+						return this.ldSpHl();
+					default:
+						return this.popR16Stk(p);
+				}
+				break;
+			case 0b010:
+				switch (y) {
+					case 0b100:
+						return this.ldhCA();
+					case 0b101:
+						return this.ldImm16A();
+					case 0b110:
+						return this.ldhAC();
+					case 0b111:
+						return this.ldAImm16();
+					default:
+						return this.jpCondImm16(cc);
+				}
+				break;
+			case 0b011:
+				switch (y) {
+					case 0b000:
+						return this.jpImm16();
+					case 0b001:
+						throw new Error("Unexpected CB prefix");
+					case 0b110:
+						return this.di();
+					case 0b111:
+						return this.ei();
+				}
+				break;
+			case 0b100:
+				if ((y & 0b100) === 0) return this.callCondImm16(cc);
+				break;
+			case 0b101:
+				if (q === 1 && p === 0) return this.callImm16();
+				if (q === 0) return this.pushR16Stk(p);
+				break;
+			case 0b110:
+				switch (y) {
+					case 0b000:
+						return this.addAImm8();
+					case 0b001:
+						return this.adcAImm8();
+					case 0b010:
+						return this.subAImm8();
+					case 0b011:
+						return this.sbcAImm8();
+					case 0b100:
+						return this.andAImm8();
+					case 0b101:
+						return this.xorAImm8();
+					case 0b110:
+						return this.orAImm8();
+					case 0b111:
+						return this.cpAImm8();
+				}
+				break;
+			case 0b111:
+				return this.rstTgt3(y);
+		}
+
+		throw new Error("Invalid block 3 instruction");
 	}
 }
