@@ -79,7 +79,7 @@ export class CPU {
 		if (flags.carry !== undefined) this.f = flags.carry ? this.f | 0x10 : this.f & ~0x10;
 	}
 
-	private decodeInstruction(opcode: number, isPrefixed: boolean): Instruction {
+	private decodeInstruction(opcode: number): Instruction {
 		const x = opcode >> 6; // opcode bits 7-6
 		const y = (opcode >> 3) & 0b111; // opcode bits 5-3
 		const z = opcode & 0b111; // opcode bits 2-0
@@ -96,6 +96,43 @@ export class CPU {
 			default:
 				throw new Error("Could not identifity instruction block");
 		}
+	}
+
+	private decodePrefixedInstruction(opcode: number) {
+		const x = opcode >> 6; // opcode bits 7-6
+		const y = (opcode >> 3) & 0b111; // opcode bits 5-3
+		const z = opcode & 0b111; // opcode bits 2-0
+
+		switch (x) {
+			case 0b00:
+				switch (y) {
+					case 0b000:
+						return this.rlcR8(z);
+					case 0b001:
+						return this.rrcR8(z);
+					case 0b010:
+						return this.rlR8(z);
+					case 0b011:
+						return this.rrR8(z);
+					case 0b100:
+						return this.slaR8(z);
+					case 0b101:
+						return this.sraR8(z);
+					case 0b110:
+						return this.swapR8(z);
+					case 0b111:
+						return this.srlR8(z);
+				}
+				break;
+			case 0b01:
+				return this.bitB3R8(y, z);
+			case 0b10:
+				return this.resB3R8(y, z);
+			case 0b11:
+				return this.setB3R8(y, z);
+		}
+
+		throw new Error("Invalid prefixed instruction");
 	}
 
 	private decodeInstructionBlock0(y: number, z: number): Instruction {
